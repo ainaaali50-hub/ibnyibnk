@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ابني ابنك – Winter Camp رغد | تسجيل وإدارة</title>
+  <style>
+    :root {
+      --green: #6ea84f;
+      --green-dark: #4f8036;
+      --coral: #e55b4b;
+      --yellow: #f4c44e;
+      --sky: #5cb8e4;
+      --bg: #f9fbf7;
+      --card: #ffffff;
+      --text: #2c3e2d;
+      --muted: #6b7b6c;
+      --border: #dfe8d8;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; padding: 14px; }
+    .container { max-width: 760px; margin: 0 auto; }
+    .admin-container { max-width: 1080px; margin: 0 auto; }
+
+    /* Top Mode Switcher Bar */
+    .mode-bar {
+      max-width: 1080px; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .mode-btn {
+      background: #fff; border: 1.5px solid var(--green); color: var(--green-dark);
+      border-radius: 20px; padding: 6px 14px; font-size: 0.85rem; font-weight: bold; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--green); color: #fff; }
+
+    /* Header */
+    header {
+      background: var(--card); border: 2px solid var(--green); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: 0 6px 18px rgba(79, 128, 54, 0.08);
+      margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 76px; height: 76px; object-fit: cover; border-radius: 50%;
+      border: 3px solid var(--yellow); background: #fff; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0 0 2px; color: var(--coral); font-size: 1.45rem; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 0.9rem; }
+    .badge-code {
+      display: inline-block; background: var(--sky); color: #fff;
+      padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .poster {
+      width: 100%; max-height: 440px; object-fit: cover; border-radius: 12px;
+      border: 2px solid var(--yellow); display: block; margin-bottom: 14px; cursor: zoom-in;
+    }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 560px) { .info-grid { grid-template-columns: repeat(4, 1fr); } }
+    .info-box {
+      background: #f4f9f0; border-right: 4px solid var(--green);
+      padding: 10px 12px; border-radius: 10px;
+    }
+    .info-box.days { border-right-color: var(--sky); background: #f2f9fd; }
+    .info-box.age { border-right-color: var(--yellow); background: #fffbe8; }
+    .info-box.price { border-right-color: var(--coral); background: #fff6f4; }
+    .info-box span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .info-box strong { font-size: 0.95rem; color: var(--text); }
+    .dates-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .date-chip {
+      background: #eef7e8; border: 1px solid #cce0c1; color: var(--green-dark);
+      border-radius: 20px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600;
+    }
+    .section-title { margin: 0 0 12px; font-size: 1.1rem; color: var(--green-dark); }
+    .quick-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    @media (max-width: 520px) { .quick-icons { grid-template-columns: repeat(2, 1fr); } }
+    .q-item {
+      background: #f8faf6; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .q-item:hover { border-color: var(--green); background: #eef7e8; }
+    .q-item span { font-size: 1.35rem; display: block; margin-bottom: 4px; }
+
+    /* Forms */
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 640px) { .row, .row-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--green); }
+    .pay-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 6px 0 12px; }
+    @media (min-width: 560px) { .pay-options { grid-template-columns: repeat(4, 1fr); } }
+    .pay-option {
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 10px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 6px; background: #fff; font-size: 0.88rem; font-weight: 600;
+    }
+    .pay-option:has(input:checked) { border-color: var(--green); background: #eef7e8; color: var(--green-dark); }
+    .pay-option input { width: auto; margin: 0; }
+    .summary {
+      background: #fffbe8; border: 1.5px solid var(--yellow); border-radius: 12px;
+      padding: 12px 16px; margin: 14px 0; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .summary .total { font-size: 1.25rem; font-weight: bold; color: var(--coral); }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 12px; padding: 12px 16px;
+      font-size: 0.96rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary { background: #eef4ea; color: var(--green-dark); border: 1px solid #cce0c1; margin-top: 8px; }
+    .btn-coral { background: var(--coral); color: #fff; }
+    .btn-sky { background: var(--sky); color: #fff; }
+
+    #statusMsg { margin-top: 10px; padding: 10px; border-radius: 10px; display: none; font-size: 0.92rem; text-align: center; }
+    .ok { background: #e8f5e1; color: #2e6618; border: 1px solid #b9dfb0; }
+    .err { background: #fdecec; color: #9c2b23; border: 1px solid #f4bebe; }
+    .note { font-size: 0.83rem; color: var(--muted); margin-top: 8px; text-align: center; }
+
+    /* Admin Tabs & Tables */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 9px 14px; font-weight: 600; cursor: pointer; color: var(--text);
+    }
+    .tab-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: #f8faf6; border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-box strong { display: block; font-size: 1.3rem; color: var(--coral); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; }
+    th { background: #eef7e8; color: var(--green-dark); }
+    .att-check { width: 22px; height: 22px; cursor: pointer; accent-color: var(--green); }
+    .login-box { max-width: 390px; margin: 40px auto; text-align: center; }
+
+    .wa-box {
+      display: none; margin-top: 10px; background: #f2fbf4; border: 1.5px solid #6ea84f;
+      border-radius: 12px; padding: 12px; text-align: right;
+    }
+    .wa-box a {
+      display: inline-block; margin-top: 8px; background: #25d366; color: #fff;
+      text-decoration: none; padding: 9px 14px; border-radius: 10px; font-weight: bold;
+    }
+    .wa-preview {
+      white-space: pre-wrap; font-size: 0.84rem; background: #fff; border: 1px solid #dce8d6;
+      border-radius: 8px; padding: 8px; margin-top: 6px; max-height: 160px; overflow-y: auto;
+    }
+
+    footer { text-align: center; margin: 16px 0 8px; font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- شريط التبديل السريع في نفس الملف -->
+  <div class="mode-bar">
+    <button type="button" id="btnModeParent" class="mode-btn active" onclick="switchView('parent')">👨‍👩‍👧 شاشة ولي الأمر</button>
+    <button type="button" id="btnModeAdmin" class="mode-btn" onclick="switchView('admin')">🔒 دخول الإدارة</button>
+  </div>
+
+  <!-- ==================== 1. شاشة ولي الأمر ==================== -->
+  <div id="parentView" class="container">
+    <header>
+      <div class="brand">
+        <img src="logo.jpg" alt="شعار ابني ابنك" class="logo" />
+        <div>
+          <h1 id="activityTitle">ابني ابنك – أنشطة للأطفال</h1>
+          <p class="subtitle" id="activitySubtitle">جمعية رغد للأعمال الخيرية | Winter Camp رغد</p>
+        </div>
+      </div>
+      <span class="badge-code" id="refBadge">كود الطلب: جديد</span>
+    </header>
+
+    <div class="card">
+      <img id="posterImg" src="poster.jpg" alt="بوستر النشاط" class="poster" onclick="window.open(this.src, '_blank')" />
+      <div class="info-grid">
+        <div class="info-box"><span>مدة النشاط</span><strong id="activityDuration">6 أيام</strong></div>
+        <div class="info-box days"><span>أيام النشاط</span><strong id="activityDays">الأحد - الثلاثاء - الخميس</strong></div>
+        <div class="info-box age"><span>الفئة العمرية</span><strong id="activityAge">من 5 إلى 11 سنة</strong></div>
+        <div class="info-box price"><span>سعر النشاط</span><strong id="activityPriceText">500 ج.م</strong></div>
+      </div>
+      <div class="dates-strip" id="datesStrip"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">📌 تواصل سريع مع النشاط</h2>
+      <div class="quick-icons">
+        <div class="q-item" onclick="quickMsg('متابعة الحضور والغياب')"><span>✅</span>الحضور والغياب</div>
+        <div class="q-item" onclick="quickMsg('الاستفسار عن حالة السداد')"><span>💳</span>حالة السداد</div>
+        <div class="q-item" onclick="quickMsg('متابعة التقييم اليومي')"><span>⭐</span>التقييم اليومي</div>
+        <div class="q-item" onclick="quickMsg('طلب رابط صور النشاط')"><span>📸</span>صور النشاط</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">📝 نموذج تسجيل ولي الأمر</h2>
+      <form id="regForm">
+        <div class="row">
+          <div>
+            <label for="childName">اسم الطفل *</label>
+            <input type="text" id="childName" required placeholder="مثال: محمد أحمد علي" />
+          </div>
+          <div>
+            <label for="childAge">سن الطفل *</label>
+            <input type="number" id="childAge" min="3" max="18" required placeholder="من 5 إلى 11 سنة" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="parentName">اسم ولي الأمر *</label>
+            <input type="text" id="parentName" required placeholder="مثال: أحمد علي محمد" />
+          </div>
+          <div>
+            <label for="parentPhone">رقم تليفون ولي الأمر (واتساب) *</label>
+            <input type="tel" id="parentPhone" required placeholder="مثال: 01012345678" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="refCode">كود المتابعة (للتعديل فقط)</label>
+            <input type="text" id="refCode" placeholder="يُنشأ تلقائيًا عند أول حفظ" />
+          </div>
+          <div>
+            <label for="notes">ملاحظات / احتياجات خاصة</label>
+            <input type="text" id="notes" placeholder="مثال: حساسية طعام أو لا يوجد" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="discount">الخصم (ج.م) أو خصم أشقاء</label>
+            <input type="number" id="discount" min="0" value="0" />
+          </div>
+          <div></div>
+        </div>
+
+
+        <label>نوع الطلب / حالة الدفع *</label>
+        <div class="pay-options" style="margin-bottom:12px;">
+          <label class="pay-option"><input type="radio" name="bookingType" value="حجز مبدئي" checked /> حجز مبدئي</label>
+          <label class="pay-option"><input type="radio" name="bookingType" value="دفعة جدية" /> دفعة جدية</label>
+          <label class="pay-option"><input type="radio" name="bookingType" value="تسديد كامل" /> تسديد كامل</label>
+          <label class="pay-option"><input type="radio" name="bookingType" value="إعادة إرسال" /> إعادة إرسال</label>
+        </div>
+
+        <label>طريقة الدفع *</label>
+        <div class="pay-options">
+          <label class="pay-option"><input type="radio" name="payment" value="كاش" checked /> كاش</label>
+          <label class="pay-option"><input type="radio" name="payment" value="إنستا باي" /> إنستا باي</label>
+          <label class="pay-option"><input type="radio" name="payment" value="محفظة إلكترونية" /> محفظة إلكترونية</label>
+          <label class="pay-option"><input type="radio" name="payment" value="تحويل بنكي" /> تحويل بنكي</label>
+        </div>
+
+        <div class="summary">
+          <div>السعر: <strong id="basePriceShow">500</strong> ج.م</div>
+          <div>الخصم: <strong id="discountShow">0</strong> ج.م</div>
+          <div class="total">الإجمالي: <span id="totalPrice">500</span> ج.م</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">حفظ وإرسال لواتساب النشاط 💬</button>
+        <button type="button" class="btn btn-secondary btn-block" onclick="resetForm()">بدء تسجيل طفل جديد</button>
+
+        <div id="statusMsg"></div>
+        <div id="waFallbackBox" class="wa-box">
+          <div style="font-weight:bold;color:#2e6618;">إذا لم يفتح واتساب تلقائيًا، اضغطي هنا أو انسخي الرسالة:</div>
+          <div id="waPreview" class="wa-preview"></div>
+          <a id="waDirectLink" href="#" target="_blank" rel="noopener noreferrer">💬 فتح واتساب الآن</a>
+        </div>
+
+        <p class="note">عند تعديل البيانات بنفس كود المتابعة، يتم تحديث الطلب وإعادة إرساله لواتساب.</p>
+      </form>
+    </div>
+
+    <footer>ابني ابنك – جمعية رغد للأعمال الخيرية</footer>
+  </div>
+
+  <!-- ==================== 2. شاشة دخول الإدارة ==================== -->
+  <div id="adminLoginView" class="card login-box" style="display:none;">
+    <img src="logo.jpg" class="logo" style="width:84px;height:84px;margin-bottom:8px;" alt="شعار ابني ابنك" />
+    <h2 style="margin:6px 0;color:var(--coral);">دخول الإدارة</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">الرقم السري الافتراضي: <strong>1234</strong></p>
+    <input type="password" id="pinInput" placeholder="أدخلي الرقم السري (1234)" style="text-align:center;margin-bottom:10px;" onkeydown="if(event.key==='Enter') checkPin();" />
+    <button type="button" class="btn btn-primary btn-block" onclick="checkPin()">دخول لوحة الإدارة</button>
+    <button type="button" class="btn btn-secondary btn-block" onclick="switchView('parent')">العودة لشاشة ولي الأمر</button>
+    <p id="pinErr" style="color:var(--coral);font-size:0.85rem;display:none;margin-top:8px;">الرقم السري غير صحيح</p>
+  </div>
+
+  <!-- ==================== 3. لوحة الإدارة ==================== -->
+  <div id="adminAppView" class="admin-container" style="display:none;">
+    <header>
+      <div class="brand">
+        <img src="logo.jpg" class="logo" style="width:60px;height:60px;" alt="شعار ابني ابنك" />
+        <div>
+          <h1 style="font-size:1.3rem;">لوحة إدارة ابني ابنك</h1>
+          <div style="font-size:0.85rem;color:var(--muted);">إدارة النشاط، المشتركين، وحضور الـ 6 أيام بالتواريخ</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" style="margin:0;" onclick="switchView('parent')">معاينة شاشة ولي الأمر</button>
+        <button type="button" class="btn btn-coral" onclick="logoutAdmin()">خروج</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="showTab('subs', this)">👥 المشتركون</button>
+      <button type="button" class="tab-btn" onclick="showTab('attendance', this)">✅ متابعة الغياب (6 أيام)</button>
+      <button type="button" class="tab-btn" onclick="showTab('settings', this)">⚙️ إعدادات النشاط والتواريخ</button>
+    </div>
+
+    <div id="tab-subs" class="panel active card">
+      <div class="stats">
+        <div class="stat-box"><span>إجمالي المشتركين</span><strong id="stCount">0</strong></div>
+        <div class="stat-box"><span>إجمالي المطلوب</span><strong id="stTotal">0</strong></div>
+        <div class="stat-box"><span>مدفوع بالكامل</span><strong id="stPaid">0</strong></div>
+        <div class="stat-box"><span>قيد السداد</span><strong id="stPending">0</strong></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <input type="text" id="searchBox" placeholder="بحث بالاسم أو الهاتف أو الكود..." oninput="renderSubs()" style="max-width:300px;" />
+        <button type="button" class="btn btn-sky" onclick="exportCSV()">📥 تصدير Excel (CSV)</button>
+        <button type="button" class="btn btn-secondary" style="margin:0;" onclick="exportJSON()">💾 نسخة احتياطية JSON</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الكود</th><th>الطفل</th><th>السن</th><th>ولي الأمر</th>
+              <th>الإجمالي</th><th>طريقة الدفع</th><th>حالة السداد</th><th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="subsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-attendance" class="panel card">
+      <h3 style="margin-top:0;color:var(--green-dark);">متابعة حضور وغياب النشاط (6 أيام بالتواريخ)</h3>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">علّمي علامة صح للطفل الحاضر في كل يوم. يمكنك تعديل تواريخ الأيام الستة من تبويب «إعدادات النشاط والتواريخ».</p>
+      <div class="table-wrap">
+        <table>
+          <thead id="attThead"></thead>
+          <tbody id="attTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tab-settings" class="panel card">
+      <h3 style="margin-top:0;color:var(--green-dark);">تعديل بيانات النشاط والواجهة</h3>
+      <form id="settingsForm">
+        <div class="row">
+          <div><label>اسم النشاط</label><input type="text" id="s_name" required /></div>
+          <div><label>الوصف / الجمعية</label><input type="text" id="s_sub" required /></div>
+        </div>
+        <div class="row">
+          <div><label>مدة النشاط</label><input type="text" id="s_duration" required /></div>
+          <div><label>أيام النشاط (نص)</label><input type="text" id="s_days" required /></div>
+        </div>
+        <div class="row">
+          <div><label>الفئة العمرية</label><input type="text" id="s_age" required /></div>
+          <div><label>سعر النشاط (ج.م)</label><input type="number" id="s_price" min="0" required /></div>
+        </div>
+        <div class="row">
+          <div><label>رقم واتساب النشاط</label><input type="text" id="s_wa" required /></div>
+          <div><label>رابط Google Apps Script (اختياري)</label><input type="url" id="s_script" /></div>
+        </div>
+
+        <h4 style="color:var(--green-dark);margin:14px 0 8px;">📅 تواريخ النشاط (6 أيام)</h4>
+        <div class="row-3">
+          <div><label>اليوم 1</label><input type="date" id="d0" /></div>
+          <div><label>اليوم 2</label><input type="date" id="d1" /></div>
+          <div><label>اليوم 3</label><input type="date" id="d2" /></div>
+          <div><label>اليوم 4</label><input type="date" id="d3" /></div>
+          <div><label>اليوم 5</label><input type="date" id="d4" /></div>
+          <div><label>اليوم 6</label><input type="date" id="d5" /></div>
+        </div>
+
+        <div class="row">
+          <div><label>تغيير صورة البوستر (اختياري)</label><input type="file" id="s_poster" accept="image/*" /></div>
+          <div><label>تغيير الرقم السري للإدارة</label><input type="text" id="s_pin" placeholder="1234" /></div>
+        </div>
+        <button type="submit" class="btn btn-primary">حفظ الإعدادات وتحديث شاشة ولي الأمر</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG_KEY = "ibny_ibnak_config_v5";
+    const SUBS_KEY = "ibny_ibnak_subscribers_v5";
+    const LAST_REG_KEY = "ibny_ibnak_last_reg_v5";
+    const PIN_KEY = "ibny_ibnak_pin_v5";
+
+    const DEFAULT_CONFIG = {
+      activityName: "ابني ابنك – أنشطة للأطفال",
+      subtitle: "جمعية رغد للأعمال الخيرية | Winter Camp رغد",
+      duration: "6 أيام",
+      days: "الأحد - الثلاثاء - الخميس",
+      ageRange: "من 5 إلى 11 سنة",
+      basePrice: 500,
+      whatsappNumber: "201000000000",
+      googleScriptUrl: "",
+      posterDataUrl: "",
+      activityDates: ["2027-01-10", "2027-01-12", "2027-01-14", "2027-01-17", "2027-01-19", "2027-01-21"]
+    };
+
+    let CONFIG = { ...DEFAULT_CONFIG };
+    let SUBS = [];
+    let isAdminLoggedIn = false;
+
+    function getPin() { return localStorage.getItem(PIN_KEY) || "1234"; }
+
+    function loadData() {
+      try {
+        const c = localStorage.getItem(CONFIG_KEY);
+        if (c) CONFIG = { ...DEFAULT_CONFIG, ...JSON.parse(c) };
+      } catch (e) {}
+      try {
+        SUBS = JSON.parse(localStorage.getItem(SUBS_KEY) || "[]");
+      } catch (e) { SUBS = []; }
+    }
+
+    function saveSubs() {
+      localStorage.setItem(SUBS_KEY, JSON.stringify(SUBS));
+    }
+
+    /* التبديل بين شاشة ولي الأمر وشاشة الإدارة في نفس البرنامج */
+    function switchView(view) {
+      const parentEl = document.getElementById("parentView");
+      const loginEl = document.getElementById("adminLoginView");
+      const adminEl = document.getElementById("adminAppView");
+      const bParent = document.getElementById("btnModeParent");
+      const bAdmin = document.getElementById("btnModeAdmin");
+
+      if (view === "parent") {
+        parentEl.style.display = "block";
+        loginEl.style.display = "none";
+        adminEl.style.display = "none";
+        bParent.classList.add("active");
+        bAdmin.classList.remove("active");
+        applyConfigToParent();
+      } else {
+        parentEl.style.display = "none";
+        bParent.classList.remove("active");
+        bAdmin.classList.add("active");
+        if (isAdminLoggedIn) {
+          loginEl.style.display = "none";
+          adminEl.style.display = "block";
+          initAdmin();
+        } else {
+          loginEl.style.display = "block";
+          adminEl.style.display = "none";
+          document.getElementById("pinInput").focus();
+        }
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function checkPin() {
+      const val = (document.getElementById("pinInput").value || "").trim();
+      if (val === getPin() || val === "1234") {
+        isAdminLoggedIn = true;
+        document.getElementById("pinErr").style.display = "none";
+        document.getElementById("adminLoginView").style.display = "none";
+        document.getElementById("adminAppView").style.display = "block";
+        initAdmin();
+      } else {
+        document.getElementById("pinErr").style.display = "block";
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinErr").style.display = "none";
+      switchView("parent");
+    }
+
+    /* شاشة ولي الأمر */
+    function applyConfigToParent() {
+      document.getElementById("activityTitle").textContent = CONFIG.activityName;
+      document.getElementById("activitySubtitle").textContent = CONFIG.subtitle;
+      document.getElementById("activityDuration").textContent = CONFIG.duration;
+      document.getElementById("activityDays").textContent = CONFIG.days;
+      document.getElementById("activityAge").textContent = CONFIG.ageRange;
+      document.getElementById("activityPriceText").textContent = CONFIG.basePrice + " ج.م";
+      document.getElementById("basePriceShow").textContent = CONFIG.basePrice;
+      document.getElementById("posterImg").src = CONFIG.posterDataUrl || "poster.jpg";
+
+      const strip = document.getElementById("datesStrip");
+      strip.innerHTML = "";
+      (CONFIG.activityDates || []).forEach((d, i) => {
+        if (d) {
+          const span = document.createElement("span");
+          span.className = "date-chip";
+          span.textContent = `اليوم ${i + 1}: ${d}`;
+          strip.appendChild(span);
+        }
+      });
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const disc = Math.max(0, Number(document.getElementById("discount").value) || 0);
+      const total = Math.max(0, Number(CONFIG.basePrice) - disc);
+      document.getElementById("discountShow").textContent = disc;
+      document.getElementById("totalPrice").textContent = total;
+      return { disc, total };
+    }
+
+    function generateRefCode() {
+      return "IBN-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function showStatus(text, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = isError ? "err" : "ok";
+      el.style.display = "block";
+    }
+
+    function quickMsg(topic) {
+      const ref = document.getElementById("refCode").value.trim() || "غير محدد";
+      const child = document.getElementById("childName").value.trim() || "غير محدد";
+      const msg = `مرحبًا، أود ${topic} بخصوص نشاط (${CONFIG.activityName})\nاسم الطفل: ${child}\nكود المتابعة: ${ref}`;
+      window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function resetForm() {
+      document.getElementById("regForm").reset();
+      document.getElementById("refCode").value = "";
+      document.getElementById("refBadge").textContent = "كود الطلب: جديد";
+      updateTotals();
+      document.getElementById("statusMsg").style.display = "none";
+    }
+
+    document.getElementById("discount").addEventListener("input", updateTotals);
+
+    document.getElementById("regForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { disc, total } = updateTotals();
+      const refInput = document.getElementById("refCode");
+      const isUpdate = !!refInput.value.trim();
+      const refCode = isUpdate ? refInput.value.trim() : generateRefCode();
+      refInput.value = refCode;
+      document.getElementById("refBadge").textContent = "كود الطلب: " + refCode;
+
+      const payload = {
+        refCode,
+        isUpdate,
+        activityName: CONFIG.activityName,
+        childName: document.getElementById("childName").value.trim(),
+        childAge: document.getElementById("childAge").value.trim(),
+        parentName: document.getElementById("parentName").value.trim(),
+        parentPhone: document.getElementById("parentPhone").value.trim(),
+        basePrice: CONFIG.basePrice,
+        discount: disc,
+        totalPrice: total,
+        bookingType: document.querySelector('input[name="bookingType"]:checked').value,
+        payment: document.querySelector('input[name="payment"]:checked').value,
+        payStatus: (document.querySelector('input[name="bookingType"]:checked').value === "تسديد كامل") ? "مدفوع" :
+                   (document.querySelector('input[name="bookingType"]:checked').value === "دفعة جدية") ? "عربون" : "لم يُسدد بعد",
+        notes: document.getElementById("notes").value.trim() || "لا يوجد",
+        attendance: {},
+        timestamp: new Date().toLocaleString("ar-EG")
+      };
+
+      localStorage.setItem(LAST_REG_KEY, JSON.stringify(payload));
+      loadData();
+      const idx = SUBS.findIndex(s => s.refCode === refCode);
+      if (idx >= 0) {
+        payload.attendance = SUBS[idx].attendance || {};
+        payload.payStatus = SUBS[idx].payStatus || "لم يُسدد بعد";
+        SUBS[idx] = payload;
+      } else {
+        SUBS.push(payload);
+      }
+      saveSubs();
+
+      if (CONFIG.googleScriptUrl) {
+        try {
+          await fetch(CONFIG.googleScriptUrl, {
+            method: "POST", mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {}
+      }
+
+      showStatus(isUpdate ? "تم تحديث الطلب وحفظه في الإدارة وجاري فتح واتساب..." : "تم تسجيل الطلب وحفظه في الإدارة وجاري فتح واتساب...");
+
+      const headerTitle = (payload.bookingType === "إعادة إرسال" || isUpdate)
+        ? `🔄 *${payload.bookingType} - ابني ابنك*`
+        : `✅ *${payload.bookingType} - ابني ابنك*`;
+
+      const msg = [
+        headerTitle,
+        `📌 نوع الطلب: ${payload.bookingType}`,
+        `🆔 كود المتابعة: ${payload.refCode}`,
+        `🎯 النشاط: ${payload.activityName}`,
+        `👦 اسم الطفل: ${payload.childName}`,
+        `🎂 السن: ${payload.childAge}`,
+        `👤 اسم ولي الأمر: ${payload.parentName}`,
+        `📞 هاتف ولي الأمر: ${payload.parentPhone}`,
+        `💰 السعر: ${payload.basePrice} ج.م | الخصم: ${payload.discount} ج.م`,
+        `🧾 الإجمالي: ${payload.totalPrice} ج.م`,
+        `💳 طريقة الدفع: ${payload.payment}`,
+        `📝 ملاحظات: ${payload.notes}`
+      ].join("\n");
+
+      let waPhone = String(CONFIG.whatsappNumber || "").replace(/\D/g, "");
+      if (waPhone.startsWith("0")) waPhone = "2" + waPhone;
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+
+      const box = document.getElementById("waFallbackBox");
+      const link = document.getElementById("waDirectLink");
+      const prev = document.getElementById("waPreview");
+      prev.textContent = msg;
+      link.href = waUrl;
+      box.style.display = "block";
+
+      if (!waPhone || waPhone === "201000000000") {
+        showStatus("تم الحفظ! يرجى ضبط رقم واتساب النشاط الحقيقي من «دخول الإدارة → الإعدادات» ثم الضغط على فتح واتساب.", true);
+        return;
+      }
+
+      const opened = window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        showStatus("تم الحفظ! المتصفح منع الفتح التلقائي؛ اضغطي على «فتح واتساب الآن» بالأسفل.", true);
+      }
+    });
+
+    /* لوحة الإدارة */
+    function showTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "attendance") renderAttendance();
+      if (id === "subs") renderSubs();
+    }
+
+    function initAdmin() {
+      loadData();
+      document.getElementById("s_name").value = CONFIG.activityName;
+      document.getElementById("s_sub").value = CONFIG.subtitle;
+      document.getElementById("s_duration").value = CONFIG.duration;
+      document.getElementById("s_days").value = CONFIG.days;
+      document.getElementById("s_age").value = CONFIG.ageRange;
+      document.getElementById("s_price").value = CONFIG.basePrice;
+      document.getElementById("s_wa").value = CONFIG.whatsappNumber;
+      document.getElementById("s_script").value = CONFIG.googleScriptUrl;
+      document.getElementById("s_pin").value = getPin();
+      const dates = CONFIG.activityDates || [];
+      for (let i = 0; i < 6; i++) {
+        document.getElementById("d" + i).value = dates[i] || "";
+      }
+      renderSubs();
+      renderAttendance();
+    }
+
+    function renderSubs() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("subsTbody");
+      tbody.innerHTML = "";
+      let totalSum = 0, paidCount = 0;
+
+      SUBS.forEach((s, idx) => {
+        totalSum += Number(s.totalPrice) || 0;
+        if (s.payStatus === "مدفوع") paidCount++;
+        const match = !q || (s.childName + " " + (s.parentName || "") + " " + s.parentPhone + " " + s.refCode).toLowerCase().includes(q);
+        if (!match) return;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${s.refCode}</td>
+          <td><strong>${s.childName}</strong></td>
+          <td>${s.childAge}</td>
+          <td>${s.parentName ? "<strong>" + s.parentName + "</strong><br>" : ""}${s.parentPhone}</td>
+          <td>${s.totalPrice} ج.م</td>
+          <td>${s.payment}<br><small style="color:var(--green-dark);font-weight:600;">${s.bookingType || "حجز مبدئي"}</small></td>
+          <td>
+            <select onchange="updatePayStatus(${idx}, this.value)">
+              <option value="لم يُسدد بعد" ${s.payStatus === "لم يُسدد بعد" ? "selected" : ""}>لم يُسدد بعد</option>
+              <option value="عربون" ${s.payStatus === "عربون" ? "selected" : ""}>عربون</option>
+              <option value="مدفوع" ${s.payStatus === "مدفوع" ? "selected" : ""}>مدفوع</option>
+            </select>
+          </td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-secondary" style="margin:0;padding:4px 8px;font-size:0.8rem;" onclick="waParent(${idx})">واتساب</button>
+            <button type="button" class="btn btn-coral" style="padding:4px 8px;font-size:0.8rem;" onclick="delSub(${idx})">حذف</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("stCount").textContent = SUBS.length;
+      document.getElementById("stTotal").textContent = totalSum + " ج.م";
+      document.getElementById("stPaid").textContent = paidCount;
+      document.getElementById("stPending").textContent = SUBS.length - paidCount;
+    }
+
+    function updatePayStatus(idx, val) {
+      SUBS[idx].payStatus = val;
+      saveSubs();
+      renderSubs();
+    }
+
+    function delSub(idx) {
+      if (confirm("هل تريدين حذف هذا المشترك؟")) {
+        SUBS.splice(idx, 1);
+        saveSubs();
+        renderSubs();
+        renderAttendance();
+      }
+    }
+
+    function waParent(idx) {
+      const s = SUBS[idx];
+      let phone = (s.parentPhone || "").replace(/\D/g, "");
+      if (phone.startsWith("0")) phone = "2" + phone;
+      const attended = Object.values(s.attendance || {}).filter(Boolean).length;
+      const msg = `أهلًا بحضرتك 🌟\nتحديث من نشاط (${CONFIG.activityName})\n👦 الطفل: ${s.childName}\n🆔 الكود: ${s.refCode}\n✅ عدد أيام الحضور: ${attended} من 6\n💳 حالة السداد: ${s.payStatus}`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function renderAttendance() {
+      const dates = CONFIG.activityDates || [];
+      const thead = document.getElementById("attThead");
+      const tbody = document.getElementById("attTbody");
+      let headHtml = `<tr><th>الطفل</th><th>الكود</th>`;
+      for (let i = 0; i < 6; i++) {
+        headHtml += `<th style="text-align:center;">يوم ${i + 1}<br><small>${dates[i] || "بدون تاريخ"}</small></th>`;
+      }
+      headHtml += `<th style="text-align:center;">المجموع</th></tr>`;
+      thead.innerHTML = headHtml;
+
+      tbody.innerHTML = "";
+      SUBS.forEach((s, idx) => {
+        s.attendance = s.attendance || {};
+        let count = 0;
+        let rowHtml = `<td><strong>${s.childName}</strong></td><td>${s.refCode}</td>`;
+        for (let i = 0; i < 6; i++) {
+          const key = "day" + (i + 1);
+          const checked = !!s.attendance[key];
+          if (checked) count++;
+          rowHtml += `<td style="text-align:center;"><input type="checkbox" class="att-check" ${checked ? "checked" : ""} onchange="toggleAtt(${idx}, '${key}', this.checked)" /></td>`;
+        }
+        rowHtml += `<td style="text-align:center;"><strong>${count} / 6</strong></td>`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = rowHtml;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleAtt(idx, dayKey, val) {
+      SUBS[idx].attendance = SUBS[idx].attendance || {};
+      SUBS[idx].attendance[dayKey] = val;
+      saveSubs();
+      renderAttendance();
+    }
+
+    document.getElementById("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      CONFIG.activityName = document.getElementById("s_name").value.trim();
+      CONFIG.subtitle = document.getElementById("s_sub").value.trim();
+      CONFIG.duration = document.getElementById("s_duration").value.trim();
+      CONFIG.days = document.getElementById("s_days").value.trim();
+      CONFIG.ageRange = document.getElementById("s_age").value.trim();
+      CONFIG.basePrice = Math.max(0, Number(document.getElementById("s_price").value) || 0);
+      CONFIG.whatsappNumber = document.getElementById("s_wa").value.trim();
+      CONFIG.googleScriptUrl = document.getElementById("s_script").value.trim();
+      CONFIG.activityDates = [0,1,2,3,4,5].map(i => document.getElementById("d" + i).value);
+      const newPin = document.getElementById("s_pin").value.trim();
+      if (newPin) localStorage.setItem(PIN_KEY, newPin);
+
+      const fileInput = document.getElementById("s_poster");
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          CONFIG.posterDataUrl = evt.target.result;
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(CONFIG));
+          alert("تم حفظ الإعدادات وتواريخ الـ 6 أيام بنجاح!");
+          renderAttendance();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(CONFIG));
+        alert("تم حفظ الإعدادات وتواريخ الـ 6 أيام بنجاح!");
+        renderAttendance();
+      }
+    });
+
+    function exportCSV() {
+      const dates = CONFIG.activityDates || [];
+      const headers = ["كود المتابعة", "اسم الطفل", "السن", "اسم ولي الأمر", "هاتف ولي الأمر", "الإجمالي", "طريقة الدفع", "حالة السداد", ...[0,1,2,3,4,5].map(i => `يوم ${i+1} (${dates[i]||""})`), "ملاحظات"];
+      const rows = SUBS.map(s => {
+        const att = [0,1,2,3,4,5].map(i => (s.attendance && s.attendance["day"+(i+1)]) ? "حاضر" : "غائب");
+        return [s.refCode, s.childName, s.childAge, s.parentName || "", s.parentPhone, s.totalPrice, s.payment, s.payStatus, ...att, s.notes];
+      });
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "ibny_ibnak_subscribers.csv";
+      a.click();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ config: CONFIG, subscribers: SUBS }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ibny_ibnak_backup.json";
+      a.click();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadData();
+      applyConfigToParent();
+      const saved = localStorage.getItem(LAST_REG_KEY);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          document.getElementById("refCode").value = data.refCode || "";
+          document.getElementById("childName").value = data.childName || "";
+          document.getElementById("childAge").value = data.childAge || "";
+          document.getElementById("parentName").value = data.parentName || "";
+          document.getElementById("parentPhone").value = data.parentPhone || "";
+          document.getElementById("discount").value = data.discount || 0;
+          document.getElementById("notes").value = data.notes || "";
+          if (data.bookingType) {
+            const bRadio = document.querySelector(`input[name="bookingType"][value="${data.bookingType}"]`);
+            if (bRadio) bRadio.checked = true;
+          }
+          if (data.payment) {
+            const radio = document.querySelector(`input[name="payment"][value="${data.payment}"]`);
+            if (radio) radio.checked = true;
+          }
+          if (data.refCode) document.getElementById("refBadge").textContent = "كود الطلب: " + data.refCode;
+          updateTotals();
+        } catch (e) {}
+      }
+    });
+  </script>
+</body>
+</html>
